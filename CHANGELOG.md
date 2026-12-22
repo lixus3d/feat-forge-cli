@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.1](https://github.com/lixus3d/feat-forge-cli/compare/v1.7.0...v1.7.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **proxy:** relay requests to the service origin without its path ([5b13f41](https://github.com/lixus3d/feat-forge-cli/commit/5b13f41ab47f56993409a89fbb912f7f4ae0b844))
+* **proxy:** relay requests to the service origin without its path ([dcb26a5](https://github.com/lixus3d/feat-forge-cli/commit/dcb26a5fc5ca0d912589ffa305a0b165d1c72360))
+
 ## [1.7.0](https://github.com/lixus3d/feat-forge-cli/compare/v1.6.0...v1.7.0) (2026-11-26)
 
 
