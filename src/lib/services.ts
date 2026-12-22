@@ -153,6 +153,7 @@ export function getServiceOutputs(forgeContext: ForgeContext, branchContext: Bra
     const branchSlug = branchContext.branchNameSlug;
     const proxyPort = forgeContext.options.proxy.port;
     const healthCheckPath = service.healthCheckPath || service.path || '/';
+    const origin = `${service.type}://localhost:${service.port}`;
     return {
         ...service,
         branchSlug,
@@ -160,8 +161,9 @@ export function getServiceOutputs(forgeContext: ForgeContext, branchContext: Bra
         slug: serviceSlug,
         SLUG: serviceSlug.toUpperCase(),
         urlSlug: urlSlug,
-        url: `${service.type}://localhost:${service.port}${service.path || ''}`,
+        origin,
+        url: `${origin}${service.path || ''}`,
         proxyUrl: `${service.type}://${branchSlug}.${urlSlug}.localhost:${proxyPort}${service.path || ''}`,
-        healthCheckUrl: `${service.type}://localhost:${service.port}${healthCheckPath}`,
+        healthCheckUrl: `${origin}${healthCheckPath}`,
     };
 }

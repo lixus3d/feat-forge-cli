@@ -8,6 +8,8 @@ import { ForgeContext } from './ForgeContext';
 export interface RouteEntry {
     branchName: string;
     serviceName: string;
+    /** Service origin without its `path`: http-proxy prepends the target path to every relayed request */
+    origin: string;
     url: string;
     proxyUrl: string;
     healthCheckUrl: string;
@@ -71,10 +73,15 @@ export class Proxy {
             try {
                 const generated = await loadGeneratedServicesFile(branchContext);
                 for (const service of generated.services) {
-                    const { proxyUrl, url, key, name, healthCheckUrl } = getServiceOutputs(this.context, branchContext, service);
+                    const { proxyUrl, origin, url, key, name, healthCheckUrl } = getServiceOutputs(
+                        this.context,
+                        branchContext,
+                        service,
+                    );
                     table.set(key, {
                         branchName: branchContext.branchName,
                         serviceName: name,
+                        origin,
                         url,
                         proxyUrl,
                         healthCheckUrl,
@@ -116,7 +123,7 @@ export class Proxy {
                 return;
             }
 
-            proxy.web(req, res, { target: route.url });
+            proxy.web(req, res, { target: route.origin });
         });
 
         this.server.on('upgrade', (req, socket, head) => {
@@ -127,7 +134,7 @@ export class Proxy {
             const route = this.routingTable.get(key);
 
             if (route) {
-                proxy.ws(req, socket, head, { target: route.url });
+                proxy.ws(req, socket, head, { target: route.origin });
             } else {
                 socket.destroy();
             }
@@ -199,7 +206,7 @@ export class Proxy {
         const byBranch = new Map<string, { serviceName: string; key: string; target: string }[]>();
         for (const [key, route] of this.routingTable) {
             const entries = byBranch.get(route.branchName) || [];
-            entries.push({ serviceName: route.serviceName, key, target: route.url });
+            entries.push({ serviceName: route.serviceName, key, target: route.origin });
             byBranch.set(route.branchName, entries);
         }
 
